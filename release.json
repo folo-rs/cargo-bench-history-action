@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "3.0.9",
+  "version": "3.0.12",
   "tools": [
     {
       "name": "cargo-bench-history",
@@ -11,7 +11,7 @@
     {
       "name": "cargo-bench-history-github",
       "binary": "cargo-bench-history-github",
-      "version": "0.2.45",
+      "version": "0.2.48",
       "role": "companion"
     },
     {
