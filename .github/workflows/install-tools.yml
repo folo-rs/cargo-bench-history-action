@@ -77,7 +77,16 @@ jobs:
         with:
           toolchain: stable
       - name: Bootstrap official cargo-binstall
+        id: bootstrap-binstall
         if: matrix.method == 'binstall'
+        # Bootstrap downloads may fail transiently, so only this attempt is non-blocking.
+        # Ref: docs/implementation.md, "Installation identity and cache ownership".
+        continue-on-error: true
+        uses: cargo-bins/cargo-binstall@b874e25ea559687bec77e281e9b271aa1367b624 # v1.23.0
+        with:
+          version: 1.23.0
+      - name: Retry official cargo-binstall bootstrap
+        if: steps.bootstrap-binstall.outcome == 'failure'
         uses: cargo-bins/cargo-binstall@b874e25ea559687bec77e281e9b271aa1367b624 # v1.23.0
         with:
           version: 1.23.0

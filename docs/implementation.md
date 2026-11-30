@@ -127,6 +127,11 @@ may satisfy the gate. Ordinary binstall permits all upstream installation
 strategies. The official cargo-binstall action is pinned to its verified v1.23.0
 commit and receives `version: 1.23.0`; the shared installer only checks that its
 prerequisite exists, without downloading tools itself.
+The root action, workflow-tool action and installation canary permit that
+bootstrap step to fail once, then run the same pinned action with the same
+version only when the initial step outcome is a failure. The retry remains
+blocking, so two failed attempts stop installation; all other installer paths are
+unchanged.
 
 Preparation consumes `CBH_INPUTS_JSON`, removes only installation-owned inputs,
 resolves the caller working directory and creates an isolated root under
