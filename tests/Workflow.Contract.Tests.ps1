@@ -86,6 +86,44 @@ BeforeAll {
         return & ([scriptblock]::Create($expression))
     }
 }
+
+Describe 'Bounded cargo-binstall bootstrap retries' {
+    BeforeAll {
+        $script:availabilityWorkflow = Get-Content (Join-Path $root '.github\workflows\install-tools.yml') -Raw |
+            ConvertFrom-Yaml
+    }
+
+    It 'retries a failed pinned bootstrap once and keeps the retry blocking in <name>' -ForEach @(
+        @{ name = 'root action'; kind = 'root' }
+        @{ name = 'workflow tools action'; kind = 'workflow' }
+        @{ name = 'published-tool availability'; kind = 'availability' }
+    ) {
+        param($kind)
+
+        $steps = switch ($kind) {
+            'root' { $rootAction.runs.steps }
+            'workflow' { $contextAction.runs.steps }
+            'availability' { $availabilityWorkflow.jobs.published.steps }
+        }
+        $action = 'cargo-bins/cargo-binstall@b874e25ea559687bec77e281e9b271aa1367b624'
+        $attempts = @($steps | Where-Object { $_['uses'] -ceq $action })
+        $attempts.Count | Should -Be 2
+
+        $initial = @($attempts | Where-Object { $_['id'] -ceq 'bootstrap-binstall' })
+        $initial.Count | Should -Be 1
+        $initial[0]['continue-on-error'] | Should -BeTrue
+
+        $retry = @($attempts | Where-Object { $_['id'] -cne 'bootstrap-binstall' })
+        $retry.Count | Should -Be 1
+        $retry[0].if | Should -BeExactly "steps.bootstrap-binstall.outcome == 'failure'"
+        $retry[0].ContainsKey('continue-on-error') | Should -BeFalse
+
+        foreach ($attempt in $attempts) {
+            $attempt.with.version | Should -BeExactly '1.23.0'
+        }
+    }
+}
+
 Describe 'Reusable <flow> workflow contracts' -ForEach @(
     @{ flow = 'history' }, @{ flow = 'pr' }, @{ flow = 'backfill' }
 ) {
@@ -505,7 +543,8 @@ Describe 'Historical backfill graph behavior' {
             }
         }
         foreach ($step in $rootAction.runs.steps) {
-            $step.ContainsKey('continue-on-error') | Should -BeFalse
+            $step.ContainsKey('continue-on-error') |
+                Should -Be ($step['id'] -ceq 'bootstrap-binstall')
         }
         $work['timeout-minutes'] | Should -Be $history.jobs.collect['timeout-minutes']
         $work.strategy['fail-fast'] | Should -BeFalse

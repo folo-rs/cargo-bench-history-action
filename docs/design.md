@@ -264,6 +264,9 @@ consumer runs; `install` builds the exact published versions. `path` builds the
 selected Folo checkout and does not restore a released-binary cache. Source
 versions come from that checkout's Cargo metadata and need not match the published
 pins; the selected source must implement the action's runtime contract.
+The root action, shared workflow adapter and published-tool availability checks
+retry a failed cargo-binstall bootstrap once; a failed retry remains an execution
+failure.
 
 Every command uses the companion's action execution boundary. Collection, backfill
 and analysis additionally use the main tool. Test-only tools are installed only by
