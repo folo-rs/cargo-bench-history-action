@@ -5,13 +5,13 @@
     {
       "name": "cargo-bench-history",
       "binary": "cargo-bench-history",
-      "version": "0.7.7",
+      "version": "0.7.8",
       "role": "tool"
     },
     {
       "name": "cargo-bench-history-github",
       "binary": "cargo-bench-history-github",
-      "version": "0.2.52",
+      "version": "0.2.53",
       "role": "companion"
     },
     {
