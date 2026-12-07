@@ -6,7 +6,6 @@ Dot-sourcing exposes the verification helpers to mocked Pester tests without I/O
 #>
 [CmdletBinding()]
 param(
-    [switch] $ArchivesOnly,
     [ValidateSet('install', 'binstall')] [string] $Method,
     [string] $RustTarget,
     [string] $Root,
@@ -64,13 +63,6 @@ function Assert-CanaryArchives {
             Assert-CanaryChecksum -Sidecar $sidecar -FileName $asset.Name -Hash (Get-FileHash $archive -Algorithm SHA256).Hash
         }
     }
-}
-
-function Invoke-ArchiveCanary {
-    param([string] $Root, [string] $ManifestPath)
-    Import-Module (Join-Path $PSScriptRoot 'Tools.psm1') -Force
-    $manifest = Read-ActionManifest -Path $ManifestPath
-    Assert-CanaryArchives -Manifest $manifest -RustTargets $manifest.targets.rust_target -Root $Root
 }
 
 function Invoke-InstallationCanary {
@@ -131,10 +123,5 @@ function Invoke-InstallationCanary {
 }
 
 if ($MyInvocation.InvocationName -ne '.') {
-    if ($ArchivesOnly) {
-        if ($Method -or $RustTarget) { throw 'Archive-only checks do not select a native installation method or target.' }
-        Invoke-ArchiveCanary -Root $Root -ManifestPath $ManifestPath
-    } else {
-        Invoke-InstallationCanary -Method $Method -RustTarget $RustTarget -Root $Root -ManifestPath $ManifestPath
-    }
+    Invoke-InstallationCanary -Method $Method -RustTarget $RustTarget -Root $Root -ManifestPath $ManifestPath
 }

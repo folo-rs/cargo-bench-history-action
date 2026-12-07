@@ -34,7 +34,6 @@ jobs:
     permissions:
       contents: write
     # Only the mutation job is serialized; an old queued run re-reads current refs.
-    # Required availability does not depend on advisory macOS native canaries.
     concurrency:
       group: action-release-publication
       cancel-in-progress: false

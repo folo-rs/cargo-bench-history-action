@@ -127,9 +127,10 @@ credentials after bounded archive-redirect readiness checks. Authentication,
 authorization, malformed responses and other permanent failures stop
 immediately. A clear download failure remains after the retry budget ends.
 
-Supported collection runners are x64 Linux, x64 Windows and Apple Silicon macOS,
-with Linux and Windows selected by default. Callers can include `macos-latest`
-through `platforms` when their benchmarks support it. The release manifest defines
+Supported prebuilt release targets are x64 Linux and x64 Windows, selected by
+default. Callers can include other runners (such as `macos-latest`) through
+`platforms` when their benchmarks support them; runners without published prebuilt
+archives fall back to building tools from source. The release manifest defines
 the supported native targets; each participates in real source and published-tool
 installation checks. Folo's own performance-collection policy is separate from the
 platforms supported by the reusable workflows.
@@ -297,20 +298,10 @@ an independent execution-only fallback, not an alternative publisher.
 ## Releases
 
 The required `install-tools` check installs exact registry packages and prebuilt
-binaries on Linux and Windows. It also downloads and verifies promised archives
-and checksums for **every** supported target, including macOS, without needing
-a macOS runner. Neither `path`, a cache hit nor source fallback establishes
-published-binary availability. It runs on PRs and merge candidates.
-
-macOS native validation is always advisory because hosted macOS runner capacity
-is unreliable. It runs in a separate workflow: required checks and release
-publication do not wait for it, even while macOS jobs sit queued. Agents must
-keep advisory checks green and investigate/fix observed regressions, but unrun
-checks need not delay merging. Outcomes stay visible without being rewritten as
-success. There is no capacity-detection exception or annotation parser.
-Linux/Windows checks and all promised archive/checksum checks remain blocking.
-See [advisory macOS CI](implementation.md#advisory-macos-ci).
-Consumer benchmark, history/backfill and report semantics are unchanged.
+binaries and verifies promised archives and checksums on **every** supported target
+in `release.json` (Linux and Windows). Neither `path`, a cache hit nor source
+fallback establishes published-binary availability. It runs on PRs and merge
+candidates.
 
 Merge to `main` triggers the same availability gate before release publication.
 Version tags are immutable. Retries reconcile partial publication; a later commit

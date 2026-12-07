@@ -396,36 +396,6 @@ is executed against real GitHub publication endpoints by local tests.
 
 ### CI evidence
 
-#### Advisory macOS CI
-
-Hosted macOS runners are unreliable on capacity grounds, so native macOS checks
-are always advisory. `test-macos.yml` invokes `test.yml` with the internal
-`macos-advisory: true` input, selecting only macOS targets from `release.json`.
-Normal validation and the release workflow select only Linux/Windows native
-installation targets. Pester and source canaries use the same split.
-No required job depends on the macOS workflow, so queued macOS jobs do not delay
-required source analysis, `install-tools`, merging or publication.
-
-Keep macOS checks green: investigate and fix observed regressions rather than
-dismissing them as capacity problems. Merges need not wait for queued/unrun
-macOS checks. Actual failures/cancellations remain visible in the advisory
-workflow; no `continue-on-error` masks them. No annotation API, capacity detector
-or skipped-job inference is needed. The former `macos-capacity` required context
-is removed; all existing non-macOS required contexts remain.
-
-The required `install-tools` aggregate accepts only a successful Linux/Windows
-availability workflow. That workflow also runs `Install-Canary.ps1 -ArchivesOnly`
-on Ubuntu: download every promised archive and sibling checksum for every
-manifest tool and target, including macOS, then verify archive identity and
-SHA-256 bytes. This uses the same download/checksum helper as native installation
-checks, but never executes foreign binaries or claims native installation
-evidence. Missing or corrupt macOS archives still block without a macOS runner.
-Native registry and prebuilt installation remain required on Linux/Windows and
-visible as advisory checks on macOS. Publication uses the same required gate.
-
-Supported targets, tool/source pins and consumer history/backfill, benchmark,
-report and storage semantics are unchanged.
-
 #### Canary execution and installation evidence
 
 `test.yml` runs fast Pester tests, version readiness and source-path smoke independently
@@ -483,8 +453,6 @@ Root-action method canaries disable installation-cache restore/save with
 analysis after the strict availability probe; ordinary consumer fallback remains
 permitted, but can never establish the required prebuilt evidence. A
 future/unpublished pin or missing archive is a real failure.
-[macOS native execution is advisory](#advisory-macos-ci), not replacement
-published-binary evidence.
 
 Canaries create a committed, dependency-free Cargo workspace outside the action and
 Folo checkouts. The workspace is virtual: its benchmark belongs to a non-root member
@@ -533,8 +501,7 @@ to read their configured shared history and upload only collection receipts.
 Fork-triggered canaries instead assert the root action's explicit fork skip for both
 commands and reject any claimed collection or report evidence. This never bypasses
 published availability: each selected native registry/prebuilt installation and
-fixture-tool smoke runs before these invocations on all triggers, and all-target
-archive availability remains required independently of advisory macOS execution. GitHub's event
+fixture-tool smoke runs before these invocations on all triggers. GitHub's event
 context is preserved, not replaced with synthetic same-repository provenance.
 
 After successful, non-skipped analysis, each source and published-method canary
@@ -561,7 +528,7 @@ selective upstream retry handling is tracked in
 
 Release-bearing paths are `action.yml`/`action.yaml`, `release.json`, scripts,
 private actions and workflow definitions. The CI-only exemptions are `scripts/Release.psm1`,
-`scripts/Publish-Release.ps1`, `scripts/Install-Canary.ps1` and the `test.yml`, `test-macos.yml`,
+`scripts/Publish-Release.ps1`, `scripts/Install-Canary.ps1` and the `test.yml`,
 `install-tools.yml`, `release.yml` workflows. New scripts and consumer reusable
 workflows are release-bearing by default. Documentation, tests and the canary
 source revision do not require a version increment. Git tree identity includes
