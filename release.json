@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "3.0.14",
+  "version": "3.0.15",
   "tools": [
     {
       "name": "cargo-bench-history",
@@ -33,12 +33,6 @@
       "rust_target": "x86_64-pc-windows-msvc",
       "os": "Windows",
       "arch": "X64"
-    },
-    {
-      "runner": "macos-latest",
-      "rust_target": "aarch64-apple-darwin",
-      "os": "macOS",
-      "arch": "ARM64"
     }
   ]
 }

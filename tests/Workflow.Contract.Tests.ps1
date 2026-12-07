@@ -633,34 +633,28 @@ Describe 'Actions result graph for <flow>' -ForEach @(
     }
 }
 
-Describe 'Independent advisory macOS CI' {
+Describe 'CI validation and availability gates' {
     BeforeAll {
         $script:validationWorkflow = Get-Content (Join-Path $root '.github\workflows\test.yml') -Raw | ConvertFrom-Yaml
-        $script:advisoryWorkflow = Get-Content (Join-Path $root '.github\workflows\test-macos.yml') -Raw | ConvertFrom-Yaml
         $script:availabilityWorkflow = Get-Content (Join-Path $root '.github\workflows\install-tools.yml') -Raw | ConvertFrom-Yaml
         $script:releaseWorkflow = Get-Content (Join-Path $root '.github\workflows\release.yml') -Raw | ConvertFrom-Yaml
     }
 
-    It 'selects disjoint native platforms in the actual <workflow> matrix producer (macOS=<macos>)' -ForEach @(
-        @{ workflow = 'validation'; macos = $false }
-        @{ workflow = 'validation'; macos = $true }
-        @{ workflow = 'availability'; macos = $false }
-        @{ workflow = 'availability'; macos = $true }
+    It 'selects all manifest targets in the actual <workflow> matrix producer' -ForEach @(
+        @{ workflow = 'validation' }
+        @{ workflow = 'availability' }
     ) {
         $definition = if ($workflow -ceq 'validation') { $validationWorkflow } else { $availabilityWorkflow }
         $producer = if ($workflow -ceq 'validation') { $definition.jobs.setup } else { $definition.jobs.matrix }
         $step = @($producer.steps | Where-Object { $_['id'] -ceq 'manifest' })[0]
-        $step.env.MACOS_ADVISORY | Should -Match 'inputs.macos-advisory'
         $oldOutput = $env:GITHUB_OUTPUT
-        $oldAdvisory = $env:MACOS_ADVISORY
         Push-Location $root
         try {
-            $env:GITHUB_OUTPUT = Join-Path $TestDrive "$workflow-$macos.txt"
-            $env:MACOS_ADVISORY = $macos.ToString().ToLowerInvariant()
+            $env:GITHUB_OUTPUT = Join-Path $TestDrive "$workflow.txt"
             & ([scriptblock]::Create($step.run))
             $matrixLine = @(Get-Content $env:GITHUB_OUTPUT | Where-Object { $_.StartsWith('matrix=') })[0]
             $legs = @((($matrixLine -replace '^matrix=', '') | ConvertFrom-Json).include)
-            $expected = @($manifest.targets | Where-Object { ($_.os -ceq 'macOS') -eq $macos })
+            $expected = @($manifest.targets)
             @($legs.runner | Sort-Object -Unique) | Should -Be @($expected.runner | Sort-Object -Unique)
             @($legs.rust_target | Sort-Object -Unique) | Should -Be @($expected.rust_target | Sort-Object -Unique)
             if ($workflow -ceq 'availability') {
@@ -671,41 +665,8 @@ Describe 'Independent advisory macOS CI' {
             }
         } finally {
             $env:GITHUB_OUTPUT = $oldOutput
-            $env:MACOS_ADVISORY = $oldAdvisory
             Pop-Location
         }
-    }
-
-    It 'runs macOS through a separate workflow without required dependencies or masked failures' {
-        @($advisoryWorkflow.on.Keys | Sort-Object) | Should -Be @(
-            'merge_group', 'pull_request', 'push', 'workflow_dispatch'
-        )
-        $advisoryWorkflow.jobs.macos.uses | Should -Be './.github/workflows/test.yml'
-        $advisoryWorkflow.jobs.macos.with['macos-advisory'] | Should -BeTrue
-        $advisoryWorkflow.jobs.macos.ContainsKey('continue-on-error') | Should -BeFalse
-        $advisoryWorkflow.permissions.actions | Should -Be 'read'
-        foreach ($workflow in @($validationWorkflow, $availabilityWorkflow)) {
-            $workflow.on.workflow_call.inputs['macos-advisory'].default | Should -BeFalse
-        }
-        foreach ($job in $validationWorkflow.jobs.Values) {
-            @($job['needs']) | Should -Not -Contain 'macos'
-            $job.ContainsKey('continue-on-error') | Should -BeFalse
-        }
-        foreach ($id in @('pester', 'path-collect', 'path-smoke')) {
-            $validationWorkflow.jobs[$id].strategy.matrix | Should -BeExactly '${{ fromJSON(needs.setup.outputs.matrix) }}'
-        }
-        $validationWorkflow.jobs['path-smoke'].if | Should -BeExactly "always() && needs.setup.result == 'success'"
-        $validationWorkflow.jobs.availability.with['macos-advisory'] |
-            Should -BeExactly '${{ inputs.macos-advisory || false }}'
-    }
-
-    It 'keeps all-target archive verification on Ubuntu in required availability' {
-        $archives = $availabilityWorkflow.jobs.archives
-        $archives.if | Should -BeExactly '${{ !inputs.macos-advisory }}'
-        $archives['runs-on'] | Should -Be 'ubuntu-latest'
-        $step = @($archives.steps | Where-Object { $_['run'] })[0]
-        $step.run | Should -Match 'Install-Canary\.ps1 -ArchivesOnly -Root'
-        $step.run | Should -Not -Match '-RustTarget'
     }
 
     It 'fails required source checks instead of silently skipping after failed collection' {
@@ -721,9 +682,10 @@ Describe 'Independent advisory macOS CI' {
         } finally { $env:COLLECTION_RESULT = $oldResult }
     }
 
-    It 'gates validation and publication on the non-macOS availability result alone' {
+    It 'gates validation and publication on the availability result' {
         foreach ($workflow in @($validationWorkflow, $releaseWorkflow)) {
             $workflow.jobs.availability.uses | Should -Be './.github/workflows/install-tools.yml'
+            $workflow.jobs.availability.ContainsKey('with') | Should -BeFalse
             $gate = $workflow.jobs['install-tools']
             $gate.needs | Should -Be 'availability'
             $gate.if | Should -Match '^always\(\)'
@@ -738,7 +700,6 @@ Describe 'Independent advisory macOS CI' {
                 } finally { $env:AVAILABILITY_RESULT = $oldResult }
             }
         }
-        $releaseWorkflow.jobs.availability.ContainsKey('with') | Should -BeFalse
         $releaseWorkflow.jobs.publish.needs | Should -Be 'install-tools'
         $releaseWorkflow.jobs.publish.if | Should -Match "needs.install-tools.result == 'success'"
     }
