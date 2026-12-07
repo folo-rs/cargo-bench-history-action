@@ -5,19 +5,19 @@
     {
       "name": "cargo-bench-history",
       "binary": "cargo-bench-history",
-      "version": "0.7.8",
+      "version": "0.8.0",
       "role": "tool"
     },
     {
       "name": "cargo-bench-history-github",
       "binary": "cargo-bench-history-github",
-      "version": "0.2.53",
+      "version": "0.2.54",
       "role": "companion"
     },
     {
       "name": "cargo-bench-history-faker",
       "binary": "cargo-bench-history-faker",
-      "version": "0.2.18",
+      "version": "0.2.19",
       "role": "fixture"
     }
   ],
