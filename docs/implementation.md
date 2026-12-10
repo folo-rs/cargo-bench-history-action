@@ -124,8 +124,8 @@ selects versions for published installation methods.
 `RequirePrebuilt` always bypasses reuse and selects binstall's
 `--strategies crate-meta-data`: neither compilation nor the quick-install service
 may satisfy the gate. Ordinary binstall permits all upstream installation
-strategies. The official cargo-binstall action is pinned to its verified v1.23.0
-commit and receives `version: 1.23.0`; the shared installer only checks that its
+strategies. The official cargo-binstall action references v1.29.0 by tag and
+receives `version: 1.29.0`; the shared installer only checks that its
 prerequisite exists, without downloading tools itself.
 The root action, workflow-tool action and installation canary permit that
 bootstrap step to fail once, then run the same pinned action with the same

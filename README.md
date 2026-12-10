@@ -396,11 +396,11 @@ jobs:
   history:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # Prepare the workspace's Rust toolchain and benchmark engine prerequisites here.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/measurement-history
           key: measurements-${{ runner.os }}-${{ runner.arch }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -434,7 +434,7 @@ jobs:
           current-collections: ${{ steps.collection.outputs.directory }}
           expected-platforms: ubuntu-latest
           completed-platforms: ubuntu-latest
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         id: reports
         with:
           name: benchmark-reports

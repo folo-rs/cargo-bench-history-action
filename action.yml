@@ -146,7 +146,7 @@ runs:
     - name: Restore verified tool installation
       id: restore
       if: steps.prepare.outputs.cache-enabled == 'true'
-      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      uses: actions/cache/restore@v6
       with:
         path: ${{ steps.prepare.outputs.install-root }}
         key: ${{ steps.prepare.outputs.cache-key }}
@@ -156,14 +156,14 @@ runs:
       # Bootstrap downloads may fail transiently, so only this attempt is non-blocking.
       # Ref: docs/implementation.md, "Installation identity and cache ownership".
       continue-on-error: true
-      uses: cargo-bins/cargo-binstall@b874e25ea559687bec77e281e9b271aa1367b624 # v1.23.0
+      uses: cargo-bins/cargo-binstall@v1.29.0
       with:
-        version: 1.23.0
+        version: 1.29.0
     - name: Retry cargo-binstall bootstrap
       if: steps.bootstrap-binstall.outcome == 'failure'
-      uses: cargo-bins/cargo-binstall@b874e25ea559687bec77e281e9b271aa1367b624 # v1.23.0
+      uses: cargo-bins/cargo-binstall@v1.29.0
       with:
-        version: 1.23.0
+        version: 1.29.0
     - name: Install and verify benchmark-history tools
       shell: pwsh
       env:
@@ -172,7 +172,7 @@ runs:
       run: '& (Join-Path $env:CBH_ACTION_PATH scripts Run-Action.ps1) -Stage install'
     - name: Save verified tool installation
       if: steps.prepare.outputs.cache-enabled == 'true' && steps.restore.outputs.cache-hit != 'true'
-      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      uses: actions/cache/save@v6
       with:
         path: ${{ steps.prepare.outputs.install-root }}
         key: ${{ steps.prepare.outputs.cache-key }}
