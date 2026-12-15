@@ -105,7 +105,7 @@ Describe 'Bounded cargo-binstall bootstrap retries' {
             'workflow' { $contextAction.runs.steps }
             'availability' { $availabilityWorkflow.jobs.published.steps }
         }
-        $action = 'cargo-bins/cargo-binstall@v1.29.0'
+        $action = 'cargo-bins/cargo-binstall@v1.30.0'
         $attempts = @($steps | Where-Object { $_['uses'] -ceq $action })
         $attempts.Count | Should -Be 2
 
@@ -119,7 +119,7 @@ Describe 'Bounded cargo-binstall bootstrap retries' {
         $retry[0].ContainsKey('continue-on-error') | Should -BeFalse
 
         foreach ($attempt in $attempts) {
-            $attempt.with.version | Should -BeExactly '1.29.0'
+            $attempt.with.version | Should -BeExactly '1.30.0'
         }
     }
 }
