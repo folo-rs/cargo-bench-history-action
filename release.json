@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "3.0.18",
+  "version": "3.0.19",
   "tools": [
     {
       "name": "cargo-bench-history",
