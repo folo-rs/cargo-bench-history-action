@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "version": "3.0.19",
+  "version": "3.0.20",
   "tools": [
     {
       "name": "cargo-bench-history",
       "binary": "cargo-bench-history",
-      "version": "0.8.1",
+      "version": "0.9.0",
       "role": "tool"
     },
     {
       "name": "cargo-bench-history-github",
       "binary": "cargo-bench-history-github",
-      "version": "0.2.55",
+      "version": "0.3.0",
       "role": "companion"
     },
     {
       "name": "cargo-bench-history-faker",
       "binary": "cargo-bench-history-faker",
-      "version": "0.2.20",
+      "version": "0.3.0",
       "role": "fixture"
     }
   ],
