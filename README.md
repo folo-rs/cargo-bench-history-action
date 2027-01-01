@@ -340,7 +340,9 @@ PR events start no collection, matching history's event selection.
   Rust toolchain and any benchmark engine/system dependencies.
 - PowerShell 7.6 or later and Cargo. The release manifest lists supported runners.
   `binstall` bootstraps the pinned official cargo-binstall action; `install` and
-  fallback compilation additionally require a working Rust build environment.
+  fallback compilation additionally require a working Rust build environment with
+  Rust 1.97 or later to compile the pinned tools from crates.io, separately from
+  the benchmark workspace's own toolchain requirements.
 - GitHub.com Actions runner 2.336.0 or later for reusable workflow self references.
 - Full Git history for analysis and backfill (`fetch-depth: 0`), and any required
   base refs fetched by the caller.
